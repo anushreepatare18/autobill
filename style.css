@@ -1756,6 +1756,14 @@ textarea.is-invalid {
   color: #1c1917;
 }
 
+.sh-total-grand-boxed {
+  background: #F2EFE9;
+  border: 1.5px solid #1c1917;
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-top: 6px;
+}
+
 .sh-footer-grid {
   display: grid;
   grid-template-columns: 1.45fr 1fr;
@@ -2327,6 +2335,11 @@ textarea.is-invalid {
   #invoice-preview-sheet .sh-total-grand,
   #invoice-preview-sheet .sh-words-value {
     padding: 4px 0 !important;
+  }
+
+  #invoice-preview-sheet .sh-total-grand-boxed {
+    padding: 5px 10px !important;
+    margin-top: 4px !important;
   }
 
   #invoice-preview-sheet .sh-footer-grid {

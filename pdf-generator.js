@@ -434,7 +434,7 @@ const BillPDF = (() => {
               <span>Tax${bill.applyGst ? ` (${bill.gstRate}%)` : ''}</span>
               <span>${formatDisplayMoney(bill.gstAmount || 0, sym)}</span>
             </div>
-            <div class="sh-total-grand">
+            <div class="sh-total-grand ${settings.highlightGrandTotal !== false ? 'sh-total-grand-boxed' : ''}">
               <span>Grand Total</span>
               <span>${formatDisplayMoney(bill.grandTotal, sym)}</span>
             </div>
@@ -902,11 +902,23 @@ const BillPDF = (() => {
     doc.setFont(pdfFont, 'bold');
     doc.setFontSize(pt(1));
     doc.setTextColor(28, 25, 23);
-    doc.text('Grand Total', rightX, ty + 1);
-    doc.text(formatPdfMoney(bill.grandTotal, sym, code), rightX + rightW, ty + 1, { align: 'right' });
-    doc.setDrawColor(28, 25, 23);
-    doc.setLineWidth(0.6);
-    doc.line(rightX, ty + 3.5, rightX + rightW, ty + 3.5);
+    if (settings.highlightGrandTotal !== false) {
+      const boxTop = ty - 3.5;
+      const boxH = 9.5;
+      doc.setFillColor(242, 239, 233);
+      doc.setDrawColor(28, 25, 23);
+      doc.setLineWidth(0.5);
+      doc.rect(rightX, boxTop, rightW, boxH, 'FD');
+      doc.text('Grand Total', rightX + 3, boxTop + 6.3);
+      doc.text(formatPdfMoney(bill.grandTotal, sym, code), rightX + rightW - 3, boxTop + 6.3, { align: 'right' });
+      ty = boxTop + boxH + 2;
+    } else {
+      doc.text('Grand Total', rightX, ty + 1);
+      doc.text(formatPdfMoney(bill.grandTotal, sym, code), rightX + rightW, ty + 1, { align: 'right' });
+      doc.setDrawColor(28, 25, 23);
+      doc.setLineWidth(0.6);
+      doc.line(rightX, ty + 3.5, rightX + rightW, ty + 3.5);
+    }
 
     y = Math.max(y + 22, ty + 11);
     if (y > pageHeight - 36) {

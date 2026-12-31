@@ -755,6 +755,7 @@
     $('#set-bill-font-range').value = fontSz;
     $('#set-bill-font-family').value = s.billFontFamily || 'sans';
     $('#set-show-words').checked = s.showAmountInWords !== false;
+    $('#set-highlight-grand-total').checked = s.highlightGrandTotal !== false;
     $('#set-words-suffix').value = s.wordsSuffix ?? 'RS ONLY';
     $('#set-terms').value = s.defaultTerms || '';
 
@@ -858,6 +859,7 @@
       billFontSize: Math.max(8, Math.min(20, parseFloat($('#set-bill-font-size').value) || 12)),
       billFontFamily: $('#set-bill-font-family').value || 'sans',
       showAmountInWords: $('#set-show-words').checked,
+      highlightGrandTotal: $('#set-highlight-grand-total').checked,
       wordsSuffix: $('#set-words-suffix').value.trim(),
       defaultTerms: $('#set-terms').value.trim()
     };
