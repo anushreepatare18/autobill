@@ -158,9 +158,10 @@ const BillPDF = (() => {
   /**
    * Converts a numeric amount into Indian Rupees in words (e.g. "FIVE HUNDRED FIFTY RS ONLY").
    */
-  function numberToWordsINR(amount) {
+  function numberToWordsINR(amount, suffix = 'RS ONLY') {
+    const cleanSuffix = String(suffix ?? 'RS ONLY').trim();
     const num = Math.round(Number(amount) || 0);
-    if (num === 0) return 'ZERO RS ONLY';
+    if (num === 0) return cleanSuffix ? `ZERO ${cleanSuffix}` : 'ZERO';
 
     const ones = [
       '', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE',
@@ -194,7 +195,13 @@ const BillPDF = (() => {
     if (thousand) parts.push(`${twoDigits(thousand)} THOUSAND`);
     if (n) parts.push(threeDigits(n));
 
-    return `${parts.join(' ')} RS ONLY`;
+    return cleanSuffix ? `${parts.join(' ')} ${cleanSuffix}` : parts.join(' ');
+  }
+
+  function resolveAmountInWords(bill, settings) {
+    const custom = String(bill.amountInWords || '').trim();
+    if (custom) return custom;
+    return numberToWordsINR(bill.grandTotal, settings.wordsSuffix ?? 'RS ONLY');
   }
 
   // ==================== PRISM PREVIEW ====================
@@ -297,6 +304,7 @@ const BillPDF = (() => {
         ${hasSettlement ? `<tr class="tpl-adjust-row"><td style="text-align:right;width:68%;">Amount Received (${escapeHTML(bill.paymentStatus)}):</td><td style="text-align:right;">${formatDisplayMoney(bill.amountReceived, sym)} &nbsp;|&nbsp; Balance Due: ${formatDisplayMoney(bill.balanceDue, sym)}</td></tr>` : ''}
       </table>
 
+      ${settings.showAmountInWords !== false ? `<div class="tpl-notes"><strong>Amount in Words:</strong> ${escapeHTML(resolveAmountInWords(bill, settings))}</div>` : ''}
       ${bill.terms || settings.defaultTerms ? `<div class="tpl-notes"><strong>Note / Terms:</strong> ${escapeHTML(bill.terms || settings.defaultTerms)}</div>` : ''}
 
       <div class="tpl-signatories">
@@ -325,7 +333,8 @@ const BillPDF = (() => {
     const qrSrc = sanitizeImageUrl(settings.qrDataUrl || '');
     const bank = settings.bankDetails || {};
     const custName = bill.customer?.name || bill.eventName || '';
-    const inWords = numberToWordsINR(bill.grandTotal);
+    const inWords = resolveAmountInWords(bill, settings);
+    const showWords = settings.showAmountInWords !== false;
     const paymentLines = (settings.paymentInstruction || '').split('\n').filter(Boolean);
     const basePt = Math.max(8, Math.min(20, Number(settings.billFontSize) || 12));
     const fontCfg = getFontConfig(settings);
@@ -406,8 +415,12 @@ const BillPDF = (() => {
 
         <div class="sh-summary-grid">
           <div>
-            <div class="sh-field-label">AMOUNT IN WORDS</div>
-            <div class="sh-words-value">${escapeHTML(inWords)}</div>
+            ${
+              showWords
+                ? `<div class="sh-field-label">AMOUNT IN WORDS</div>
+                   <div class="sh-words-value">${escapeHTML(inWords)}</div>`
+                : ''
+            }
             ${settings.productNote ? `<div class="sh-warranty-note"><strong>Note:</strong> ${escapeHTML(settings.productNote.replace(/^NOTE-\s*/i, ''))}</div>` : ''}
           </div>
 
@@ -613,6 +626,14 @@ const BillPDF = (() => {
     });
 
     y = doc.lastAutoTable.finalY + 6;
+    if (settings.showAmountInWords !== false) {
+      doc.setFont(pdfFont, 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(15, 23, 42);
+      const wLines = doc.splitTextToSize(`Amount in Words: ${resolveAmountInWords(bill, settings)}`, contentWidth);
+      doc.text(wLines, margin, y);
+      y += wLines.length * 4 + 2;
+    }
     const termsText = bill.terms || settings.defaultTerms;
     if (termsText) {
       doc.setFont('helvetica', 'normal');
@@ -834,25 +855,30 @@ const BillPDF = (() => {
     y = doc.lastAutoTable.finalY + 6;
 
     // 4. AMOUNT IN WORDS (Left) & Subtotal / Tax / Grand Total (Right)
-    doc.setFont(pdfFont, 'bold');
-    doc.setFontSize(pt(-2));
-    doc.setTextColor(87, 83, 78);
-    doc.text('AMOUNT IN WORDS', margin, y);
+    let wordsBottomY = y;
+    if (settings.showAmountInWords !== false) {
+      doc.setFont(pdfFont, 'bold');
+      doc.setFontSize(pt(-2));
+      doc.setTextColor(87, 83, 78);
+      doc.text('AMOUNT IN WORDS', margin, y);
 
-    doc.setFont(pdfFont, 'bold');
-    doc.setFontSize(pt(0));
-    doc.setTextColor(28, 25, 23);
-    const wordsLines = doc.splitTextToSize(numberToWordsINR(bill.grandTotal), leftW);
-    doc.text(wordsLines, margin, y + 6);
-    doc.setDrawColor(184, 179, 166);
-    doc.line(margin, y + 8.5, margin + leftW, y + 8.5);
+      doc.setFont(pdfFont, 'bold');
+      doc.setFontSize(pt(0));
+      doc.setTextColor(28, 25, 23);
+      const wordsLines = doc.splitTextToSize(resolveAmountInWords(bill, settings), leftW);
+      doc.text(wordsLines, margin, y + 6);
+      const lineY = y + 6 + (wordsLines.length - 1) * 5 + 2.5;
+      doc.setDrawColor(184, 179, 166);
+      doc.line(margin, lineY, margin + leftW, lineY);
+      wordsBottomY = lineY + 6;
+    }
 
     if (settings.productNote) {
       doc.setFont(pdfFont, 'normal');
       doc.setFontSize(pt(-1.5));
       doc.setTextColor(87, 83, 78);
       const noteText = `Note: ${settings.productNote.replace(/^NOTE-\s*/i, '')}`;
-      doc.text(doc.splitTextToSize(noteText, leftW), margin, y + 14.5);
+      doc.text(doc.splitTextToSize(noteText, leftW), margin, wordsBottomY);
     }
 
     // Right totals

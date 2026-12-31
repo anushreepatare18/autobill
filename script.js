@@ -380,6 +380,12 @@
         ? 'badge-partial'
         : 'badge-unpaid'
     }`;
+
+    const wordsInput = $('#bill-amount-words');
+    if (wordsInput) {
+      const s = BillStorage.getSettings();
+      wordsInput.placeholder = `Auto: ${BillPDF.numberToWordsINR(calc.grandTotal, s.wordsSuffix ?? 'RS ONLY')}`;
+    }
   }
 
   function clearFormErrors() {
@@ -424,6 +430,7 @@
     $('#apply-gst').checked = false;
     $('#gst-rate').value = settings.defaultGst ?? 18;
     $('#amount-received').value = '0';
+    $('#bill-amount-words').value = '';
     $('#bill-terms').value = tplId === 'prism' ? settings.defaultTerms || '' : '';
 
     $('#items-container').innerHTML = '';
@@ -456,6 +463,7 @@
     $('#apply-gst').checked = Boolean(bill.applyGst);
     $('#gst-rate').value = bill.gstRate ?? 18;
     $('#amount-received').value = bill.amountReceived ?? 0;
+    $('#bill-amount-words').value = bill.amountInWords || '';
     $('#bill-terms').value = bill.terms || '';
 
     $('#items-container').innerHTML = '';
@@ -592,6 +600,7 @@
       amountReceived: calc.amountReceived,
       balanceDue: calc.balanceDue,
       paymentStatus: calc.paymentStatus,
+      amountInWords: $('#bill-amount-words').value.trim(),
       terms: $('#bill-terms').value.trim()
     };
 
@@ -743,6 +752,8 @@
     $('#set-bill-font-size').value = fontSz;
     $('#set-bill-font-range').value = fontSz;
     $('#set-bill-font-family').value = s.billFontFamily || 'sans';
+    $('#set-show-words').checked = s.showAmountInWords !== false;
+    $('#set-words-suffix').value = s.wordsSuffix ?? 'RS ONLY';
     $('#set-terms').value = s.defaultTerms || '';
 
     pendingLogoDataUrl = s.logoDataUrl || '';
@@ -844,6 +855,8 @@
       defaultGst: Math.max(0, Math.min(100, parseFloat($('#set-default-gst').value) || 0)),
       billFontSize: Math.max(8, Math.min(20, parseFloat($('#set-bill-font-size').value) || 12)),
       billFontFamily: $('#set-bill-font-family').value || 'sans',
+      showAmountInWords: $('#set-show-words').checked,
+      wordsSuffix: $('#set-words-suffix').value.trim(),
       defaultTerms: $('#set-terms').value.trim()
     };
 

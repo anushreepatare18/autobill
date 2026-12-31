@@ -41,6 +41,8 @@ const BillStorage = (() => {
       defaultGst: 18,
       billFontSize: 12,
       billFontFamily: 'sans',
+      showAmountInWords: true,
+      wordsSuffix: 'RS ONLY',
       currencyCode: 'INR',
       currencySymbol: '₹',
       invoicePrefix: 'PRISM/BUD/2026-27/',
@@ -71,6 +73,8 @@ const BillStorage = (() => {
       defaultGst: 18,
       billFontSize: 12,
       billFontFamily: 'sans',
+      showAmountInWords: true,
+      wordsSuffix: 'RS ONLY',
       currencyCode: 'INR',
       currencySymbol: '₹',
       invoicePrefix: '',
@@ -396,6 +400,7 @@ const BillStorage = (() => {
       amountReceived: Math.max(0, Number(bill.amountReceived) || 0),
       balanceDue: Math.max(0, Number(bill.balanceDue) || 0),
       paymentStatus: ['Paid', 'Partial', 'Unpaid'].includes(bill.paymentStatus) ? bill.paymentStatus : 'Unpaid',
+      amountInWords: String(bill.amountInWords ?? ''),
       terms: String(bill.terms ?? ''),
       createdAt: typeof bill.createdAt === 'string' ? bill.createdAt : new Date().toISOString()
     };
