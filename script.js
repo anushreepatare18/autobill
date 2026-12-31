@@ -137,8 +137,10 @@
 
     $('#stat-total-bills').textContent = String(totalBills);
     $('#stat-total-customers').textContent = String(customerKeys.size);
-    $('#stat-total-revenue').textContent = BillPDF.formatDisplayMoney(totalRevenue, sym);
-    $('#stat-pending-balance').textContent = BillPDF.formatDisplayMoney(pendingBalance, sym);
+    const revEl = $('#stat-total-revenue');
+    const balEl = $('#stat-pending-balance');
+    if (revEl) revEl.textContent = BillPDF.formatDisplayMoney(totalRevenue, sym);
+    if (balEl) balEl.textContent = BillPDF.formatDisplayMoney(pendingBalance, sym);
 
     const recentContainer = $('#dashboard-recent-bills');
     if (bills.length === 0) {
