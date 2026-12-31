@@ -450,7 +450,7 @@ const BillPDF = (() => {
           </div>
 
           <div class="sh-sig-block">
-            <div class="sh-sig-name">${escapeHTML(settings.signatoryRightName || 'Ramesh Patare')}</div>
+            <div class="sh-sig-name">${escapeHTML(settings.signatoryRightName || 'Authorized Signatory')}</div>
             <div class="sh-sig-auth">AUTHORIZED SIGNATURE</div>
             <div class="sh-sig-sub">${escapeHTML((settings.signatoryRightTitle || 'For Shailly Design').replace(/:$/, ''))} | ${escapeHTML(settings.defaultTerms || '~ Thank You')}</div>
           </div>
@@ -938,7 +938,7 @@ const BillPDF = (() => {
     doc.setFont(pdfFont, 'bold');
     doc.setFontSize(pt(0));
     doc.setTextColor(28, 25, 23);
-    doc.text(settings.signatoryRightName || 'Ramesh Patare', sigCenter, sigBaseY, { align: 'center' });
+    doc.text(settings.signatoryRightName || 'Authorized Signatory', sigCenter, sigBaseY, { align: 'center' });
 
     doc.setDrawColor(28, 25, 23);
     doc.setLineWidth(0.45);

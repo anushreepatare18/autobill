@@ -59,14 +59,14 @@ const BillStorage = (() => {
       label: 'Shailly Arts',
       businessName: 'Shailly',
       businessTagline: "the sign art's",
-      proprietorName: 'Ramesh S. Patare',
+      proprietorName: '',
       documentTitle: 'BILL',
       blessingText: '॥ श्री गणेशाय नमः ॥',
       logoDataUrl: 'assets/shailly-logo.png',
       qrDataUrl: '',
-      address: '60/1, Balaji Sneh Angan, Siddhivinayak Society, Jambhulwadi road, Ambegaon Khurd, Pune-46.',
-      mobile: '9423648053',
-      email: 'shaillyart24@gmail.com',
+      address: '',
+      mobile: '',
+      email: '',
       gstNumber: '',
       defaultGst: 18,
       billFontSize: 12,
@@ -80,15 +80,15 @@ const BillStorage = (() => {
       paymentInstruction:
         'Advance payment 90% deposit required to job.\nBalance payment 10% paid on work/job delivery',
       bankDetails: {
-        accountName: 'Ramesh Sheshrao Patare',
-        bankName: 'Bank of Baroda',
-        branchName: 'Sahakar Nagar pune',
-        ifscCode: 'BARB0SAHPUN (Fifth character is zero)',
-        accountNumber: '44220100007376',
-        gpayNumber: '9423648053'
+        accountName: '',
+        bankName: '',
+        branchName: '',
+        ifscCode: '',
+        accountNumber: '',
+        gpayNumber: ''
       },
       signatoryRightTitle: 'For Shailly Design:',
-      signatoryRightName: 'RAMESH PATARE',
+      signatoryRightName: '',
       defaultTerms: '~THANK YOU'
     }
   };
