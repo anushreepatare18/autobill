@@ -7,6 +7,7 @@
 
 const CloudStorage = (() => {
   const CONFIG_KEY = 'billflow_cloud_config_v1';
+  const SESSION_KEY = 'billflow_cloud_session_v1';
 
   const DEFAULT_CONFIG = {
     enabled: false,
@@ -50,12 +51,53 @@ const CloudStorage = (() => {
     return Boolean(cfg.enabled && cfg.supabaseUrl && cfg.anonKey);
   }
 
+  function getSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  async function signIn(email, password, cfg = getConfig()) {
+    if (!cfg.supabaseUrl || !cfg.anonKey) {
+      throw new Error('Save Supabase Project URL and Anon Key first.');
+    }
+    const res = await fetch(`${cfg.supabaseUrl}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.anonKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ email: String(email || '').trim(), password: String(password || '') })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error_description || data.msg || `Sign-in failed (${res.status})`);
+    }
+    const session = {
+      accessToken: data.access_token,
+      email: data.user?.email || email,
+      expiresAt: Date.now() + (Number(data.expires_in) || 3600) * 1000
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    return session;
+  }
+
   function buildHeaders(cfg, extra = {}) {
     const headers = {
       apikey: cfg.anonKey,
       ...extra
     };
-    if (String(cfg.anonKey || '').startsWith('eyJ')) {
+    const session = getSession();
+    if (session && session.accessToken && (!session.expiresAt || session.expiresAt > Date.now())) {
+      headers.Authorization = `Bearer ${session.accessToken}`;
+    } else if (String(cfg.anonKey || '').startsWith('eyJ')) {
       headers.Authorization = `Bearer ${cfg.anonKey}`;
     }
     return headers;
@@ -186,6 +228,9 @@ const CloudStorage = (() => {
   return {
     getConfig,
     saveConfig,
+    getSession,
+    signIn,
+    clearSession,
     isConfigured,
     buildPdfPath,
     getPdfPublicUrl,

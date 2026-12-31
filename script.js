@@ -802,6 +802,21 @@
     $('#cloud-bucket').value = cfg.bucketName || 'invoices';
     $('#cloud-key').value = cfg.anonKey || '';
     updateCloudStatusUI();
+    updateCloudAuthUI();
+  }
+
+  function updateCloudAuthUI() {
+    if (typeof CloudStorage === 'undefined') return;
+    const session = CloudStorage.getSession();
+    const isAuthed = Boolean(session && session.accessToken && (!session.expiresAt || session.expiresAt > Date.now()));
+    const statusEl = $('#cloud-auth-status');
+    const signOutBtn = $('#cloud-signout-btn');
+    if (statusEl) {
+      statusEl.textContent = isAuthed ? `Signed in as ${session.email}` : 'Not signed in (using anon key)';
+    }
+    if (signOutBtn) {
+      signOutBtn.classList.toggle('hidden', !isAuthed);
+    }
   }
 
   function handleSettingsSubmit(e) {
@@ -1139,6 +1154,29 @@
       } catch (err) {
         showToast(err.message, 'error');
       }
+    });
+
+    $('#cloud-signin-btn').addEventListener('click', async () => {
+      const email = $('#cloud-auth-email').value.trim();
+      const password = $('#cloud-auth-password').value;
+      if (!email || !password) {
+        showToast('Enter your Supabase email and password.', 'error');
+        return;
+      }
+      try {
+        const session = await CloudStorage.signIn(email, password);
+        $('#cloud-auth-password').value = '';
+        updateCloudAuthUI();
+        showToast(`Signed in as ${session.email}!`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    $('#cloud-signout-btn').addEventListener('click', () => {
+      CloudStorage.clearSession();
+      updateCloudAuthUI();
+      showToast('Signed out of Supabase session.', 'info');
     });
   }
 
