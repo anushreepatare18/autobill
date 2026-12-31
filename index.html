@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co; object-src 'none'; base-uri 'self';" />
+  <title>BillFlow — Multi-Template Bill &amp; Invoice Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=15" />
+  <!-- jsPDF & AutoTable for crisp A4 PDF generation (with SRI) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" integrity="sha512-2/YdOMV+YNpanLCF5MdQwaoFRVbTmrJ4u4EpqS/USXAQNUDgI5uwYi6J98WVtJKcfe1AbgerygzDFToxAlOGEQ==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script src="assets/shailly-logo-data.js?v=15" defer></script>
+  <script src="storage.js?v=15" defer></script>
+  <script src="cloud-storage.js?v=15" defer></script>
+  <script src="pdf-generator.js?v=15" defer></script>
+  <script src="script.js?v=15" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <img src="assets/default-logo.svg" alt="Organization Logo" class="brand-icon" id="sidebar-brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name" id="sidebar-business-name">PRISM, ZCOER</span>
+          <span class="brand-sub" id="sidebar-template-label">Template: PRISM</span>
+        </div>
+      </div>
+
+      <!-- Quick Template Switcher in Sidebar -->
+      <div class="sidebar-template-box">
+        <span class="sidebar-tpl-caption">ACTIVE TEMPLATE</span>
+        <div class="tpl-switcher tpl-switcher-dark" role="group" aria-label="Select Bill Template">
+          <button type="button" class="tpl-btn active" data-template="shailly">1. Shailly Arts</button>
+          <button type="button" class="tpl-btn" data-template="prism">2. PRISM</button>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="generate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <span>Generate Bill</span>
+        </button>
+        <button type="button" class="nav-item" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <span>Bill History</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="local-badge">
+          <span class="status-dot" id="cloud-status-dot"></span>
+          <span id="cloud-status-label">Saved Locally</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Mobile Top Bar -->
+      <header class="mobile-header">
+        <div class="mobile-brand">
+          <img src="assets/default-logo.svg" alt="Organization Logo" class="brand-icon-sm" id="mobile-brand-logo" />
+          <span class="brand-name" id="mobile-business-name">PRISM, ZCOER</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="mobile-quick-bill-btn">
+          + New Bill
+        </button>
+      </header>
+
+      <main class="main-content">
+        <!-- ==================== DASHBOARD VIEW ==================== -->
+        <section id="view-dashboard" class="view active" aria-labelledby="dashboard-heading">
+          <div class="hero-banner">
+            <div class="hero-content">
+              <span class="hero-pill" id="hero-template-pill">Active Template: Shailly Arts</span>
+              <h1 id="dashboard-heading">Create Professional Bills in Seconds</h1>
+              <p class="hero-subtitle">Everything is saved privately on your device. Follow three simple steps to generate your PDF.</p>
+              <div class="hero-steps" aria-label="How it works">
+                <div class="hero-step"><span>1</span> Enter Client Details</div>
+                <div class="hero-step-arrow">&rarr;</div>
+                <div class="hero-step"><span>2</span> Add Items &amp; Prices</div>
+                <div class="hero-step-arrow">&rarr;</div>
+                <div class="hero-step"><span>3</span> Preview &amp; Download PDF</div>
+              </div>
+            </div>
+            <div class="hero-cta">
+              <button type="button" class="btn btn-hero" id="dashboard-quick-generate">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Create New Bill
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-navy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Bills Generated</span>
+                <strong class="stat-value" id="stat-total-bills">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Events / Customers</span>
+                <strong class="stat-value" id="stat-total-customers">0</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Billed Amount</span>
+                <strong class="stat-value" id="stat-total-revenue">₹0.00</strong>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Pending Balance</span>
+                <strong class="stat-value" id="stat-pending-balance">₹0.00</strong>
+              </div>
+            </article>
+          </div>
+
+          <!-- Quick Search Bar -->
+          <div class="card search-banner">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="dashboard-search-input" placeholder="Search previous bills by Bill/Ref. No., Event, or Customer name..." />
+            </div>
+            <button type="button" class="btn btn-outline" id="dashboard-search-btn">Search History</button>
+          </div>
+
+          <!-- Two-column Dashboard Body -->
+          <div class="dashboard-grid">
+            <section class="card">
+              <div class="card-header">
+                <h2>Recent Bills</h2>
+                <button type="button" class="btn-link" id="view-all-bills-link">View all</button>
+              </div>
+              <div id="dashboard-recent-bills" class="recent-bills-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h2>Recent Activity</h2>
+              </div>
+              <ul id="dashboard-recent-activity" class="activity-list"></ul>
+            </section>
+          </div>
+        </section>
+
+        <!-- ==================== GENERATE BILL VIEW ==================== -->
+        <section id="view-generate" class="view" aria-labelledby="generate-heading">
+          <div class="page-header">
+            <div>
+              <h1 id="generate-heading">Generate Bill</h1>
+              <p class="page-subtitle">Choose a template below and enter details to generate your A4 PDF.</p>
+            </div>
+            <div class="header-actions">
+              <div class="tpl-switcher tpl-switcher-light" role="group" aria-label="Select Bill Template">
+                <button type="button" class="tpl-btn active" data-template="shailly">1. Shailly Arts</button>
+                <button type="button" class="tpl-btn" data-template="prism">2. PRISM</button>
+              </div>
+              <button type="button" class="btn btn-ghost hidden" id="cancel-edit-btn">Cancel Edit</button>
+              <button type="button" class="btn btn-outline" id="clear-bill-form-btn">Clear Form</button>
+            </div>
+          </div>
+
+          <form id="bill-form" novalidate>
+            <!-- Common + Template-Specific Header Details -->
+            <div class="card form-section">
+              <div class="section-heading-row">
+                <span class="step-badge">1</span>
+                <h2 class="section-title" id="form-details-title">Bill &amp; Event Details</h2>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="invoice-number" id="lbl-invoice-number">Bill / Ref. No. <span class="req">*</span></label>
+                  <div class="input-with-action">
+                    <input type="text" id="invoice-number" required />
+                    <button type="button" class="btn btn-outline btn-sm" id="regen-invoice-btn" title="Generate next unique number">Auto</button>
+                  </div>
+                  <span class="field-error" id="err-invoice-number"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="bill-date">Bill Date <span class="req">*</span></label>
+                  <input type="date" id="bill-date" required />
+                  <span class="field-error" id="err-bill-date"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="customer-name" id="lbl-customer-name">Event Name <span class="req">*</span></label>
+                  <input type="text" id="customer-name" required placeholder="e.g., Annual Orientation & Technical Workshop" />
+                  <span class="field-error" id="err-customer-name"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="customer-mobile">Contact Mobile</label>
+                  <input type="tel" id="customer-mobile" placeholder="e.g., 9876543210 (optional)" />
+                  <span class="field-error" id="err-customer-mobile"></span>
+                </div>
+
+                <!-- PRISM-specific fields -->
+                <div class="form-group prism-only">
+                  <label for="proposed-date">Proposed Event Date</label>
+                  <input type="text" id="proposed-date" placeholder="e.g., 14/12/2026 or DD/MM/YYYY" />
+                </div>
+
+                <div class="form-group prism-only">
+                  <label for="event-venue">Venue</label>
+                  <input type="text" id="event-venue" placeholder="e.g., Seminar Hall A / Auditorium" />
+                </div>
+
+                <div class="form-group prism-only form-group-full">
+                  <label for="funding-source">Funding Source</label>
+                  <input type="text" id="funding-source" placeholder="e.g., Student Activity Fund / Dept. Budget" />
+                </div>
+
+                <!-- Shailly-specific fields -->
+                <div class="form-group shailly-only hidden">
+                  <label for="receiver-name">Reference (Optional)</label>
+                  <input type="text" id="receiver-name" placeholder="e.g., MR. VITTAL BOBADE SIR / Job Ref" />
+                </div>
+
+                <div class="form-group shailly-only hidden">
+                  <label for="customer-address">Client Address (CLIENT BILL TO)</label>
+                  <input type="text" id="customer-address" placeholder="e.g., PASHAN PUNE" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Items Card -->
+            <div class="card form-section">
+              <div class="card-header">
+                <div class="section-heading-row">
+                  <span class="step-badge">2</span>
+                  <h2 class="section-title" id="form-items-title">Expense / Product Items</h2>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="add-item-btn">
+                  + Add Item
+                </button>
+              </div>
+
+              <datalist id="category-options">
+                <option value="Printing & Xerox"></option>
+                <option value="Craft & Decor"></option>
+                <option value="Trophy & Awards"></option>
+                <option value="Stationery"></option>
+                <option value="Hardware & Elec."></option>
+                <option value="Refreshments"></option>
+                <option value="Misc. & Supplies"></option>
+              </datalist>
+
+              <!-- PRISM 9-col header -->
+              <div class="items-table-header prism-only" aria-hidden="true">
+                <span>Sr.</span>
+                <span>Team / Category</span>
+                <span>Item Description *</span>
+                <span>Qty *</span>
+                <span>Unit Rate *</span>
+                <span>Actual Spent</span>
+                <span>Bill Date</span>
+                <span>Remarks</span>
+                <span></span>
+              </div>
+
+              <!-- Shailly 8-col header -->
+              <div class="items-table-header items-table-header-shailly shailly-only hidden" aria-hidden="true">
+                <span>Sr.</span>
+                <span>Description *</span>
+                <span>Sub-note</span>
+                <span>Qty *</span>
+                <span>Size / Unit</span>
+                <span>Price</span>
+                <span>Total *</span>
+                <span></span>
+              </div>
+
+              <div id="items-container" class="items-container"></div>
+              <span class="field-error" id="err-items"></span>
+            </div>
+
+            <!-- Calculations & Payment Card -->
+            <div class="bill-bottom-grid">
+              <div class="card form-section">
+                <div class="section-heading-row">
+                  <span class="step-badge">3</span>
+                  <h2 class="section-title">Adjustments &amp; Payment</h2>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="discount-value">Discount (Optional)</label>
+                    <div class="input-group">
+                      <input type="number" id="discount-value" min="0" step="0.01" value="0" />
+                      <select id="discount-type" aria-label="Discount type">
+                        <option value="percent">%</option>
+                        <option value="flat">Flat</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="gst-rate">GST (%) (Optional)</label>
+                    <div class="gst-control">
+                      <label class="toggle-wrap">
+                        <input type="checkbox" id="apply-gst" />
+                        <span>Apply GST</span>
+                      </label>
+                      <input type="number" id="gst-rate" min="0" max="100" step="0.1" value="18" disabled />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="amount-received">Amount Received</label>
+                    <div class="input-with-action">
+                      <input type="number" id="amount-received" min="0" step="0.01" value="0" />
+                      <button type="button" class="btn btn-secondary btn-sm" id="mark-full-paid-btn" title="Set Amount Received equal to Grand Total">Full Paid</button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Payment Status</label>
+                    <div class="status-display">
+                      <span class="badge badge-unpaid" id="calc-payment-status">Unpaid</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group form-group-full">
+                    <label for="bill-terms">Notes / Terms &amp; Conditions</label>
+                    <textarea id="bill-terms" rows="2"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Summary Card -->
+              <div class="card summary-card">
+                <h2 class="section-title">Bill Summary</h2>
+                <div class="summary-rows">
+                  <div class="summary-row">
+                    <span>Subtotal</span>
+                    <strong id="calc-subtotal">₹ 0.00</strong>
+                  </div>
+                  <div class="summary-row">
+                    <span>Discount</span>
+                    <strong class="text-danger" id="calc-discount">-₹ 0.00</strong>
+                  </div>
+                  <div class="summary-row" id="calc-gst-row">
+                    <span>GST (<span id="calc-gst-label">18</span>%)</span>
+                    <strong id="calc-gst-amount">₹ 0.00</strong>
+                  </div>
+                  <div class="summary-divider"></div>
+                  <div class="summary-row summary-grand">
+                    <span>Grand Total</span>
+                    <strong id="calc-grand-total">₹ 0.00</strong>
+                  </div>
+                  <div class="summary-row">
+                    <span>Amount Received</span>
+                    <strong id="calc-received">₹ 0.00</strong>
+                  </div>
+                  <div class="summary-row summary-balance">
+                    <span>Balance Due</span>
+                    <strong id="calc-balance-due">₹ 0.00</strong>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block" id="generate-bill-btn">
+                  Generate &amp; Preview Bill
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================== BILL HISTORY VIEW ==================== -->
+        <section id="view-history" class="view" aria-labelledby="history-heading">
+          <div class="page-header">
+            <div>
+              <h1 id="history-heading">Bill History</h1>
+              <p class="page-subtitle">View, search, filter by template, and re-download saved bills.</p>
+            </div>
+          </div>
+
+          <div class="card filter-bar">
+            <div class="filter-search">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="history-search" placeholder="Search by Bill/Ref. No. or Event/Customer name..." />
+            </div>
+            <div class="filter-dates">
+              <select id="history-template-filter" aria-label="Filter by template">
+                <option value="all">All Templates</option>
+                <option value="shailly">Shailly Arts</option>
+                <option value="prism">PRISM</option>
+              </select>
+              <label class="date-filter-label">
+                <span>From</span>
+                <input type="date" id="history-date-from" />
+              </label>
+              <label class="date-filter-label">
+                <span>To</span>
+                <input type="date" id="history-date-to" />
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" id="history-reset-filters">Reset</button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-responsive">
+              <table class="data-table" id="history-table">
+                <thead>
+                  <tr>
+                    <th>Bill / Ref. No.</th>
+                    <th>Template</th>
+                    <th>Date</th>
+                    <th>Event / Customer</th>
+                    <th>Items</th>
+                    <th>Grand Total</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body"></tbody>
+              </table>
+            </div>
+            <div id="history-empty-state" class="empty-state hidden">
+              <p>No bills match your search or filter criteria.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SETTINGS VIEW ==================== -->
+        <section id="view-settings" class="view" aria-labelledby="settings-heading">
+          <div class="page-header">
+            <div>
+              <h1 id="settings-heading">Template Settings</h1>
+              <p class="page-subtitle">Configure each template's branding, numbering, bank details, and signatories independently.</p>
+            </div>
+            <div class="tpl-switcher tpl-switcher-light" role="group" aria-label="Select Template to Configure">
+              <button type="button" class="tpl-btn active" data-template="shailly">1. Shailly Arts</button>
+              <button type="button" class="tpl-btn" data-template="prism">2. PRISM</button>
+            </div>
+          </div>
+
+          <form id="settings-form" class="settings-layout">
+            <div class="card form-section">
+              <h2 class="section-title">Organization / Business Profile</h2>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="set-business-name">Business / Organization Name <span class="req">*</span></label>
+                  <input type="text" id="set-business-name" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="set-document-title">Document Title</label>
+                  <input type="text" id="set-document-title" />
+                </div>
+
+                <div class="form-group">
+                  <label for="set-mobile">Mobile Number</label>
+                  <input type="tel" id="set-mobile" />
+                </div>
+
+                <div class="form-group">
+                  <label for="set-email">Email Address</label>
+                  <input type="email" id="set-email" />
+                </div>
+
+                <div class="form-group">
+                  <label for="set-gst-number">GST Number (Optional)</label>
+                  <input type="text" id="set-gst-number" />
+                </div>
+
+                <div class="form-group">
+                  <label for="set-address">Address</label>
+                  <input type="text" id="set-address" />
+                </div>
+
+                <div class="form-group">
+                  <label for="set-invoice-prefix">Bill / Ref. No. Prefix</label>
+                  <input type="text" id="set-invoice-prefix" maxlength="32" />
+                </div>
+
+                <div class="form-group">
+                  <label for="set-counter">Next Bill Number</label>
+                  <input type="number" id="set-counter" min="1" step="1" />
+                </div>
+
+                <div class="form-group">
+                  <label for="set-currency">Currency</label>
+                  <select id="set-currency">
+                    <option value="INR|₹">INR (₹)</option>
+                    <option value="USD|$">USD ($)</option>
+                    <option value="EUR|€">EUR (€)</option>
+                    <option value="GBP|£">GBP (£)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="set-default-gst">Default GST (%)</label>
+                  <input type="number" id="set-default-gst" min="0" max="100" step="0.1" value="18" />
+                </div>
+
+                <div class="form-group">
+                  <label for="set-bill-font-family">Bill Font Style</label>
+                  <select id="set-bill-font-family">
+                    <option value="sans">Modern Corporate (DM Sans / Helvetica)</option>
+                    <option value="serif">Executive Editorial (Cormorant Garamond / Times)</option>
+                    <option value="mono">Technical Ledger (JetBrains Mono / Courier)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="set-bill-font-size">Bill Text Font Size (pt)</label>
+                  <div class="font-size-control">
+                    <input type="range" id="set-bill-font-range" min="8" max="20" step="0.5" value="12" aria-label="Bill font size slider" />
+                    <input type="number" id="set-bill-font-size" min="8" max="20" step="0.5" value="12" />
+                    <span class="font-size-unit">pt</span>
+                  </div>
+                  <p class="help-text">Adjusts font size across preview, print, and PDF (default: 12 pt).</p>
+                </div>
+
+                <div class="form-group form-group-full">
+                  <label>Logo / Header Banner Image</label>
+                  <div class="logo-upload-row">
+                    <img src="assets/default-logo.svg" alt="Header Logo Preview" id="set-logo-preview" class="logo-preview" />
+                    <div class="logo-upload-actions">
+                      <label class="btn btn-outline btn-sm" for="set-logo-input">Upload Logo</label>
+                      <input type="file" id="set-logo-input" accept="image/png, image/jpeg, image/svg+xml, image/webp" hidden />
+                      <button type="button" class="btn btn-ghost btn-sm text-danger" id="set-logo-remove">Remove</button>
+                      <p class="help-text">PNG, JPG, or SVG (max 1 MB).</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PRISM-specific settings -->
+            <div class="card form-section prism-only" id="settings-prism-extra">
+              <h2 class="section-title">PRISM Template Defaults &amp; Signatories</h2>
+              <div class="form-grid">
+                <div class="form-group form-group-full">
+                  <label for="set-funding-source">Default Funding Source</label>
+                  <input type="text" id="set-funding-source" />
+                </div>
+              </div>
+
+              <h3 class="subsection-title">Approval Signatories (Bottom of PDF)</h3>
+              <div class="signatories-grid">
+                <div class="signatory-card">
+                  <span class="signatory-badge">Signatory 1 (Left)</span>
+                  <input type="text" id="sig1-name" placeholder="Name" />
+                  <input type="text" id="sig1-role" placeholder="Role" />
+                  <input type="text" id="sig1-org" placeholder="Org" />
+                </div>
+                <div class="signatory-card">
+                  <span class="signatory-badge">Signatory 2 (Center)</span>
+                  <input type="text" id="sig2-name" placeholder="Name" />
+                  <input type="text" id="sig2-role" placeholder="Role" />
+                  <input type="text" id="sig2-org" placeholder="Org" />
+                </div>
+                <div class="signatory-card">
+                  <span class="signatory-badge">Signatory 3 (Right)</span>
+                  <input type="text" id="sig3-name" placeholder="Name" />
+                  <input type="text" id="sig3-role" placeholder="Role" />
+                  <input type="text" id="sig3-org" placeholder="Org" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Shailly Arts-specific settings -->
+            <div class="card form-section shailly-only hidden" id="settings-shailly-extra">
+              <h2 class="section-title">Shailly Arts — Business, Bank &amp; Payment Details</h2>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="sh-tagline">Sub-title / Tagline</label>
+                  <input type="text" id="sh-tagline" placeholder="the sign art's" />
+                </div>
+                <div class="form-group">
+                  <label for="sh-proprietor">Proprietor Name</label>
+                  <input type="text" id="sh-proprietor" placeholder="Ramesh S. Patare" />
+                </div>
+                <div class="form-group">
+                  <label for="sh-blessing">Top Blessing Text (Preview)</label>
+                  <input type="text" id="sh-blessing" placeholder="॥ श्री गणेशाय नमः ॥" />
+                </div>
+                <div class="form-group">
+                  <label for="sh-gpay">Google Pay / UPI Number</label>
+                  <input type="text" id="sh-gpay" placeholder="9423648053" />
+                </div>
+                <div class="form-group form-group-full">
+                  <label for="sh-product-note">Product Warranty / Quality Note</label>
+                  <input type="text" id="sh-product-note" />
+                </div>
+                <div class="form-group form-group-full">
+                  <label for="sh-payment-inst">Remark / Payment Instructions</label>
+                  <textarea id="sh-payment-inst" rows="2"></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="sh-bank-accname">Bank Account Holder Name</label>
+                  <input type="text" id="sh-bank-accname" />
+                </div>
+                <div class="form-group">
+                  <label for="sh-bank-name">Bank Name</label>
+                  <input type="text" id="sh-bank-name" />
+                </div>
+                <div class="form-group">
+                  <label for="sh-bank-branch">Branch Name</label>
+                  <input type="text" id="sh-bank-branch" />
+                </div>
+                <div class="form-group">
+                  <label for="sh-bank-ifsc">IFSC Code</label>
+                  <input type="text" id="sh-bank-ifsc" />
+                </div>
+                <div class="form-group">
+                  <label for="sh-bank-accno">Account Number</label>
+                  <input type="text" id="sh-bank-accno" />
+                </div>
+                <div class="form-group">
+                  <label for="sh-sig-title">Signatory Title &amp; Name</label>
+                  <div class="input-group">
+                    <input type="text" id="sh-sig-title" placeholder="For Shailly Design:" />
+                    <input type="text" id="sh-sig-name" placeholder="RAMESH PATARE" />
+                  </div>
+                </div>
+
+                <div class="form-group form-group-full">
+                  <label>Payment QR Code Image (Optional)</label>
+                  <div class="logo-upload-row">
+                    <img src="assets/default-logo.svg" alt="QR Code Preview" id="set-qr-preview" class="logo-preview" />
+                    <div class="logo-upload-actions">
+                      <label class="btn btn-outline btn-sm" for="set-qr-input">Upload QR Code</label>
+                      <input type="file" id="set-qr-input" accept="image/png, image/jpeg, image/webp" hidden />
+                      <button type="button" class="btn btn-ghost btn-sm text-danger" id="set-qr-remove">Remove QR</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card form-section">
+              <div class="form-group">
+                <label for="set-terms">Default Notes / Closing Text</label>
+                <textarea id="set-terms" rows="2"></textarea>
+              </div>
+              <div class="form-actions-end">
+                <button type="submit" class="btn btn-primary" id="save-settings-btn">Save Template Settings</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Cloud Storage (Supabase) -->
+          <div class="card form-section">
+            <div class="card-header">
+              <h2 class="section-title">Cloud Storage &amp; Database (Supabase)</h2>
+              <span class="badge badge-unpaid" id="cloud-conn-badge">Local Only</span>
+            </div>
+            <p class="page-subtitle" style="margin-bottom:14px;">
+              Automatically store bill history in PostgreSQL and generated PDFs in Supabase Storage (run <code>supabase-setup.sql</code> in your Supabase SQL Editor first).
+            </p>
+            <div class="form-grid">
+              <div class="form-group form-group-full">
+                <label class="toggle-wrap">
+                  <input type="checkbox" id="cloud-enabled" />
+                  <span>Enable Automatic Cloud Sync (Database + PDF Storage)</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label for="cloud-url">Supabase Project URL</label>
+                <input type="text" id="cloud-url" placeholder="https://your-project.supabase.co" />
+              </div>
+              <div class="form-group">
+                <label for="cloud-bucket">PDF Storage Bucket Name</label>
+                <input type="text" id="cloud-bucket" placeholder="invoices" value="invoices" />
+              </div>
+              <div class="form-group form-group-full">
+                <label for="cloud-key">Supabase Anon / Public Key</label>
+                <input type="text" id="cloud-key" placeholder="eyJhbGciOi..." />
+              </div>
+            </div>
+            <div class="backup-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="cloud-save-test-btn">Save &amp; Test Connection</button>
+              <button type="button" class="btn btn-outline btn-sm" id="cloud-sync-all-btn">Sync Local Bills &amp; PDFs to Cloud</button>
+              <button type="button" class="btn btn-outline btn-sm" id="cloud-pull-btn">Pull Bills from Cloud</button>
+            </div>
+          </div>
+
+          <!-- Backup & Restore -->
+          <div class="card form-section backup-card">
+            <h2 class="section-title">Backup &amp; Restore Data</h2>
+            <p class="page-subtitle">Export all your bills and both template settings as a JSON file, or restore from a previous backup.</p>
+            <div class="backup-actions">
+              <button type="button" class="btn btn-outline" id="export-data-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export Backup (JSON)
+              </button>
+              <label class="btn btn-outline" for="import-data-input">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Import Backup (JSON)
+              </label>
+              <input type="file" id="import-data-input" accept="application/json,.json" hidden />
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="mobile-nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-view="generate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>New Bill</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-view="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>History</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== BILL PREVIEW MODAL ==================== -->
+  <div id="preview-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+    <div class="modal-backdrop" data-close-modal="preview-modal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2 id="preview-modal-title">Bill Preview</h2>
+        <div class="modal-header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="preview-edit-btn">Edit Bill</button>
+          <button type="button" class="btn btn-outline btn-sm" id="preview-print-btn">Print</button>
+          <button type="button" class="btn btn-primary btn-sm" id="preview-download-pdf-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PDF
+          </button>
+          <button type="button" class="btn-icon" data-close-modal="preview-modal" aria-label="Close preview">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body preview-scroll-area">
+        <div id="invoice-preview-sheet" class="a4-sheet"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION MODAL ==================== -->
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-backdrop" data-close-modal="confirm-modal"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title">Confirm Action</h2>
+        <button type="button" class="btn-icon" data-close-modal="confirm-modal" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message">Are you sure?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="confirm-modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-modal-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>
