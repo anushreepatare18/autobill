@@ -8,6 +8,7 @@
 const CloudStorage = (() => {
   const CONFIG_KEY = 'billflow_cloud_config_v1';
   const SESSION_KEY = 'billflow_cloud_session_v1';
+  const SETTINGS_ROW_ID = '__settings__';
 
   const DEFAULT_CONFIG = {
     enabled: false,
@@ -191,7 +192,7 @@ const CloudStorage = (() => {
   async function fetchBills(cfg = getConfig()) {
     if (!isConfigured(cfg)) return [];
     const res = await fetch(
-      `${cfg.supabaseUrl}/rest/v1/bills?select=data,pdf_path&order=bill_date.desc,updated_at.desc`,
+      `${cfg.supabaseUrl}/rest/v1/bills?select=id,data,pdf_path&id=neq.${SETTINGS_ROW_ID}&order=bill_date.desc,updated_at.desc`,
       {
         method: 'GET',
         headers: buildHeaders(cfg)
@@ -203,8 +204,48 @@ const CloudStorage = (() => {
     }
     const rows = await res.json();
     return rows
-      .filter((r) => r && r.data && typeof r.data === 'object')
+      .filter((r) => r && r.id !== SETTINGS_ROW_ID && r.data && typeof r.data === 'object')
       .map((r) => ({ ...r.data, pdfPath: r.pdf_path || r.data.pdfPath || '' }));
+  }
+
+  async function syncSettings(templates, cfg = getConfig()) {
+    if (!isConfigured(cfg)) return null;
+    const row = {
+      id: SETTINGS_ROW_ID,
+      template_id: 'settings',
+      invoice_number: SETTINGS_ROW_ID,
+      bill_date: new Date().toISOString().slice(0, 10),
+      customer_name: 'Template Settings',
+      grand_total: 0,
+      payment_status: 'Paid',
+      pdf_path: '',
+      data: { templates },
+      updated_at: new Date().toISOString()
+    };
+    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/bills?on_conflict=id`, {
+      method: 'POST',
+      headers: buildHeaders(cfg, {
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      }),
+      body: JSON.stringify(row)
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Settings cloud sync failed (${res.status}): ${text || res.statusText}`);
+    }
+    return true;
+  }
+
+  async function fetchSettings(cfg = getConfig()) {
+    if (!isConfigured(cfg)) return null;
+    const res = await fetch(
+      `${cfg.supabaseUrl}/rest/v1/bills?select=data&id=eq.${SETTINGS_ROW_ID}&limit=1`,
+      { method: 'GET', headers: buildHeaders(cfg) }
+    );
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return rows?.[0]?.data?.templates || null;
   }
 
   async function deleteBill(bill, cfg = getConfig()) {
@@ -238,6 +279,8 @@ const CloudStorage = (() => {
     uploadPDF,
     syncBill,
     fetchBills,
+    syncSettings,
+    fetchSettings,
     deleteBill
   };
 })();

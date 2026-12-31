@@ -879,6 +879,12 @@
       resetBillForm();
     }
     showToast(`${updated.label} settings saved!`, 'success');
+
+    if (typeof CloudStorage !== 'undefined' && CloudStorage.isConfigured()) {
+      CloudStorage.syncSettings(BillStorage.getAllTemplates())
+        .then(() => showToast('Business & bank details synced to Cloud!', 'success'))
+        .catch((err) => showToast(`Cloud settings sync failed: ${err.message}`, 'error'));
+    }
   }
 
   function handleImageUpload(inputEl, previewEl, assignFn) {
@@ -1136,8 +1142,13 @@
           console.error('Failed syncing bill:', b.invoiceNumber, err);
         }
       }
+      try {
+        await CloudStorage.syncSettings(BillStorage.getAllTemplates());
+      } catch (err) {
+        console.error('Failed syncing settings:', err);
+      }
       renderHistory();
-      showToast(`Synced ${synced}/${bills.length} bills to Cloud!`, 'success');
+      showToast(`Synced ${synced}/${bills.length} bills & settings to Cloud!`, 'success');
     });
 
     $('#cloud-pull-btn').addEventListener('click', async () => {
@@ -1146,11 +1157,20 @@
         return;
       }
       try {
-        const cloudBills = await CloudStorage.fetchBills();
+        const [cloudBills, cloudTemplates] = await Promise.all([
+          CloudStorage.fetchBills(),
+          CloudStorage.fetchSettings()
+        ]);
+        if (cloudTemplates) {
+          if (cloudTemplates.shailly) BillStorage.saveSettings(cloudTemplates.shailly, 'shailly');
+          if (cloudTemplates.prism) BillStorage.saveSettings(cloudTemplates.prism, 'prism');
+          applyTemplateUI(BillStorage.getActiveTemplateId());
+          loadSettingsForm();
+        }
         BillStorage.mergeCloudBills(cloudBills);
         renderDashboard();
         renderHistory();
-        showToast(`Pulled ${cloudBills.length} bill(s) from Supabase Cloud!`, 'success');
+        showToast(`Pulled ${cloudBills.length} bill(s) & settings from Cloud!`, 'success');
       } catch (err) {
         showToast(err.message, 'error');
       }
