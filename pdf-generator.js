@@ -438,7 +438,7 @@ const BillPDF = (() => {
             <div class="sh-field-label">BANK DETAILS &amp; PAYMENT INSTRUCTIONS</div>
             <div class="sh-bank-lines">
               ${bank.accountName ? `<div><strong>A/C Name:</strong> ${escapeHTML(bank.accountName)}</div>` : ''}
-              ${bank.bankName ? `<div><strong>Bank:</strong> ${escapeHTML([bank.bankName, bank.branchName].filter(Boolean).join(', '))}</div>` : ''}
+              ${bank.bankName || bank.branchName ? `<div><strong>Bank:</strong> ${escapeHTML([bank.bankName, bank.branchName].filter(Boolean).join(', '))}</div>` : ''}
               ${bank.ifscCode ? `<div><strong>IFSC:</strong> ${escapeHTML(bank.ifscCode)}</div>` : ''}
               ${bank.accountNumber ? `<div><strong>A/C No.:</strong> ${escapeHTML(bank.accountNumber)}</div>` : ''}
               ${bank.gpayNumber ? `<div><strong>Google Pay:</strong> ${escapeHTML(bank.gpayNumber)}</div>` : ''}
@@ -897,9 +897,11 @@ const BillPDF = (() => {
     doc.setFont(pdfFont, 'normal');
     doc.setFontSize(pt(-1));
     doc.setTextColor(41, 37, 36);
+    const hasQr = Boolean(settings.qrDataUrl && settings.qrDataUrl.startsWith('data:image/'));
+    const bankTextW = hasQr ? leftW - 21 : leftW;
     const bankLines = [
       bank.accountName ? `A/C Name: ${bank.accountName}` : '',
-      bank.bankName ? `Bank: ${[bank.bankName, bank.branchName].filter(Boolean).join(', ')}` : '',
+      bank.bankName || bank.branchName ? `Bank: ${[bank.bankName, bank.branchName].filter(Boolean).join(', ')}` : '',
       bank.ifscCode ? `IFSC: ${bank.ifscCode}` : '',
       bank.accountNumber ? `A/C No.: ${bank.accountNumber}` : '',
       bank.gpayNumber ? `Google Pay: ${bank.gpayNumber}` : ''
@@ -907,7 +909,7 @@ const BillPDF = (() => {
     const bankLineHeight = Math.max(4.5, pt(-1) * 0.45);
     let bankY = y + 6;
     bankLines.forEach((line) => {
-      const wrapped = doc.splitTextToSize(line, leftW);
+      const wrapped = doc.splitTextToSize(line, bankTextW);
       doc.text(wrapped, margin, bankY);
       bankY += wrapped.length * bankLineHeight;
     });
@@ -917,13 +919,13 @@ const BillPDF = (() => {
       doc.setTextColor(87, 83, 78);
       bankY += 2;
       payLines.forEach((line) => {
-        const wrapped = doc.splitTextToSize(line, leftW);
+        const wrapped = doc.splitTextToSize(line, bankTextW);
         doc.text(wrapped, margin, bankY);
         bankY += wrapped.length * bankLineHeight;
       });
     }
 
-    if (settings.qrDataUrl && settings.qrDataUrl.startsWith('data:image/')) {
+    if (hasQr) {
       try {
         const qFmt = settings.qrDataUrl.includes('png') ? 'PNG' : 'JPEG';
         doc.addImage(settings.qrDataUrl, qFmt, margin + leftW - 18, y + 5, 18, 18);
