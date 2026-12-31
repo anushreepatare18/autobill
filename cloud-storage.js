@@ -15,18 +15,27 @@ const CloudStorage = (() => {
     bucketName: 'invoices'
   };
 
+  function normalizeSupabaseUrl(url) {
+    return String(url || '')
+      .trim()
+      .replace(/\/(rest|storage)\/v1.*$/i, '')
+      .replace(/\/+$/, '');
+  }
+
   function getConfig() {
     try {
       const raw = localStorage.getItem(CONFIG_KEY);
       if (!raw) return { ...DEFAULT_CONFIG };
-      return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+      const parsed = { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+      parsed.supabaseUrl = normalizeSupabaseUrl(parsed.supabaseUrl);
+      return parsed;
     } catch {
       return { ...DEFAULT_CONFIG };
     }
   }
 
   function saveConfig(cfg) {
-    const cleanUrl = String(cfg.supabaseUrl || '').trim().replace(/\/+$/, '');
+    const cleanUrl = normalizeSupabaseUrl(cfg.supabaseUrl);
     const merged = {
       enabled: Boolean(cfg.enabled && cleanUrl && cfg.anonKey),
       supabaseUrl: cleanUrl,
@@ -42,11 +51,14 @@ const CloudStorage = (() => {
   }
 
   function buildHeaders(cfg, extra = {}) {
-    return {
+    const headers = {
       apikey: cfg.anonKey,
-      Authorization: `Bearer ${cfg.anonKey}`,
       ...extra
     };
+    if (String(cfg.anonKey || '').startsWith('eyJ')) {
+      headers.Authorization = `Bearer ${cfg.anonKey}`;
+    }
+    return headers;
   }
 
   function buildPdfPath(bill) {

@@ -20,10 +20,14 @@ create index if not exists bills_date_idx on public.bills (bill_date desc);
 -- Enable Row Level Security (adjust policies if you add multi-user auth later)
 alter table public.bills enable row level security;
 
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.bills to anon, authenticated;
+
+drop policy if exists "Allow anon full access to bills" on public.bills;
 create policy "Allow anon full access to bills"
 on public.bills
 for all
-to anon
+to anon, authenticated
 using (true)
 with check (true);
 
@@ -32,9 +36,10 @@ insert into storage.buckets (id, name, public)
 values ('invoices', 'invoices', true)
 on conflict (id) do nothing;
 
+drop policy if exists "Allow anon read/write on invoices bucket" on storage.objects;
 create policy "Allow anon read/write on invoices bucket"
 on storage.objects
 for all
-to anon
+to anon, authenticated
 using (bucket_id = 'invoices')
 with check (bucket_id = 'invoices');
