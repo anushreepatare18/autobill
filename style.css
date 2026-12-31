@@ -2196,7 +2196,7 @@ textarea.is-invalid {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 5mm;
+    margin: 10mm;
   }
 
   html,
@@ -2256,8 +2256,11 @@ textarea.is-invalid {
     padding: 0 !important;
   }
 
-  #invoice-preview-sheet .sh-sheet {
-    padding: 12px 16px !important;
+  #invoice-preview-sheet .sh-sheet,
+  #invoice-preview-sheet .prism-sheet {
+    padding: 6mm !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
   }
 
   #invoice-preview-sheet .sh-center-header {

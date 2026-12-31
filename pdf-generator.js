@@ -677,7 +677,7 @@ const BillPDF = (() => {
     doc.setLineWidth(0.35);
     doc.rect(10, 10, pageWidth - 20, pageHeight - 20);
 
-    let y = 20;
+    let y = 16;
 
     // 1. Centered Logo / Monogram + Spaced Title + Contact
     const rawLogo = settings.logoDataUrl === '__none__' ? '' : (settings.logoDataUrl || 'assets/shailly-logo.png');
