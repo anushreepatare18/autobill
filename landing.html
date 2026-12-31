@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BillFlow — Multi-Template Bill &amp; PDF Invoice Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="landing.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="nav-brand">
+        <img src="assets/default-logo.svg" alt="BillFlow Logo" />
+        <span>BillFlow</span>
+      </a>
+      <nav class="nav-links" aria-label="Landing Navigation">
+        <a href="#features">Features</a>
+        <a href="#templates">Templates</a>
+        <a href="#how-it-works">How It Works</a>
+      </nav>
+      <a href="index.html" class="btn btn-white">Open App &rarr;</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-badge">Offline-First &bull; Supabase Cloud Sync &bull; Zero Subscriptions</span>
+        <h1>Create Professional Bills &amp; A4 PDFs in Seconds.</h1>
+        <p class="hero-sub">
+          Built for <strong>Shailly Arts</strong> and <strong>PRISM</strong>. Enter client details, add items with live calculations, edit anytime, and export crisp 1-page A4 PDFs.
+        </p>
+        <div class="hero-actions">
+          <a href="index.html" class="btn btn-white">Launch Bill Generator &rarr;</a>
+          <a href="#templates" class="btn btn-outline-light">Explore Templates</a>
+        </div>
+      </div>
+
+      <div class="hero-mockup" aria-hidden="true">
+        <div class="mock-top">
+          <img src="assets/shailly-logo.png" alt="Shailly Design" class="mock-logo" />
+          <span class="mock-pill">Paid</span>
+        </div>
+        <div class="mock-row">
+          <span><strong>INVOICE #</strong> 1</span>
+          <span>29.12.2026</span>
+        </div>
+        <div class="mock-row">
+          <span>Visiting Card (100 qty)</span>
+          <strong>&#8377; 550.00</strong>
+        </div>
+        <div class="mock-row">
+          <span>Flex Banner Printing</span>
+          <strong>&#8377; 700.00</strong>
+        </div>
+        <div class="mock-total">
+          <span>Grand Total</span>
+          <span>&#8377; 1,250.00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Everything You Need for Fast Billing</h2>
+        <p>Clean, distraction-free billing designed for speed, accuracy, and reliable local + cloud storage.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon">1</div>
+          <h3>Multi-Template Engine</h3>
+          <p>Switch effortlessly between <strong>Shailly Arts</strong> commercial bills and <strong>PRISM</strong> event budget proposals with separate counters.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">2</div>
+          <h3>Live Auto-Calculations</h3>
+          <p>Instant item totals, subtotals, percentage or flat discounts, optional GST, balance due, and Indian Rupee amount in words.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">3</div>
+          <h3>Edit Before Final PDF</h3>
+          <p>Reopen any bill from the Preview modal or Bill History to tweak quantities, prices, or client notes before downloading.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">4</div>
+          <h3>1-Page A4 Print &amp; PDF</h3>
+          <p>Crisp A4 PDFs with your custom logo, IFSC &amp; Account details, and adjustable font style and size (8–20 pt).</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">5</div>
+          <h3>Local + Supabase Cloud</h3>
+          <p>Works offline via <code>localStorage</code> and syncs bill history (PostgreSQL) plus PDF files (Storage bucket) to Supabase.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">6</div>
+          <h3>Search, Filter &amp; Backup</h3>
+          <p>Filter history by invoice #, client name, template, or date range, and export/import full JSON backups anytime.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Templates -->
+  <section id="templates" class="section section-white">
+    <div class="container">
+      <div class="section-header">
+        <h2>Two Purpose-Built Templates</h2>
+        <p>Each template maintains its own branding, invoice numbering sequence, and A4 PDF layout.</p>
+      </div>
+
+      <div class="templates-grid">
+        <div class="template-card">
+          <span class="template-tag">Priority Template</span>
+          <h3>1. Shailly Arts</h3>
+          <ul>
+            <li>Shailly Design header logo &amp; contact details</li>
+            <li>Client Bill To, Invoice #, Date &amp; Reference</li>
+            <li>Amount in Words + Waterproof quality note</li>
+            <li>Bank Details (IFSC above A/C No.), GPay &amp; Authorized Signature</li>
+          </ul>
+          <a href="index.html" class="btn btn-dark">Use Shailly Arts &rarr;</a>
+        </div>
+
+        <div class="template-card">
+          <span class="template-tag">Event Proposal</span>
+          <h3>2. PRISM (ZCOER)</h3>
+          <ul>
+            <li>Event Budget Bill &amp; Expense Proposal header</li>
+            <li>Event Name, Proposed Date, Venue &amp; Funding Source</li>
+            <li>8-column categorized expense table with bill dates</li>
+            <li>3-column approval signatories (President, Coordinator, HoD)</li>
+          </ul>
+          <a href="index.html" class="btn btn-dark">Use PRISM &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Three Steps to a Finished PDF</h2>
+        <p>No login walls, no clutter—just open and bill.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3>Enter Client &amp; Bill Details</h3>
+          <p>Auto-generates unique invoice numbers with duplicate protection and today's date prefilled.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3>Add Items &amp; Adjustments</h3>
+          <p>Add multiple products or services, apply optional discounts or GST, and mark Full Paid in one click.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3>Preview, Edit &amp; Download</h3>
+          <p>Inspect the 1-page A4 preview, print directly or download the PDF, and sync automatically to Cloud.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-band">
+    <div class="container">
+      <h2>Ready to Generate Your Next Bill?</h2>
+      <p>Start creating professional invoices right in your browser.</p>
+      <a href="index.html" class="btn btn-white">Open BillFlow App &rarr;</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>BillFlow</strong> &mdash; Personal &amp; Business Bill Generator</span>
+      <span>Shailly Arts &bull; PRISM</span>
+    </div>
+  </footer>
+</body>
+</html>
