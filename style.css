@@ -378,6 +378,11 @@ p {
   flex-wrap: wrap;
 }
 
+.hero-banner-compact {
+  padding: 18px 24px;
+  margin-bottom: 18px;
+}
+
 .hero-pill {
   display: inline-block;
   background: rgba(255, 255, 255, 0.1);

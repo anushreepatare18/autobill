@@ -79,7 +79,7 @@
     $('#mobile-business-name').textContent = displayName;
     $('#sidebar-template-label').textContent = `Template: ${settings.label}`;
     const heroPill = $('#hero-template-pill');
-    if (heroPill) heroPill.textContent = `Active Template: ${settings.label}`;
+    if (heroPill) heroPill.textContent = `Active Template: ${settings.label} — Create and manage your bills.`;
     const logo = settings.logoDataUrl && settings.logoDataUrl !== '__none__' ? settings.logoDataUrl : 'assets/default-logo.svg';
     $('#sidebar-brand-logo').src = logo;
     $('#mobile-brand-logo').src = logo;
