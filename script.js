@@ -1087,6 +1087,18 @@
     });
 
     $('#settings-form').addEventListener('submit', handleSettingsSubmit);
+    $('#save-all-settings-btn').addEventListener('click', (e) => {
+      if (typeof CloudStorage !== 'undefined') {
+        CloudStorage.saveConfig({
+          enabled: $('#cloud-enabled').checked,
+          supabaseUrl: $('#cloud-url').value,
+          bucketName: $('#cloud-bucket').value,
+          anonKey: $('#cloud-key').value
+        });
+        updateCloudStatusUI();
+      }
+      handleSettingsSubmit(e);
+    });
     $('#set-bill-font-range').addEventListener('input', (e) => {
       $('#set-bill-font-size').value = e.target.value;
     });
